@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, m, useReducedMotion } from "framer-motion";
+import { AnimatePresence, m, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
 import {
   ArrowRight,
   Check,
@@ -19,6 +19,12 @@ const SAMPLES = [
   ["Annual crop", "/static/demo/annualcrop-1.jpg"],
 ];
 
+const PUBLIC_LIMITATIONS = [
+  "TerraLens interprets the image as a whole; it does not draw legal or cadastral boundaries.",
+  "Visual conditions, location, and image quality can change the strength of a reading.",
+  "Compare mode requires aligned views of the same place and should be treated as an investigative signal.",
+];
+
 const appear = {
   hidden: { opacity: 0, y: 10 },
   visible: { opacity: 1, y: 0, transition: { duration: 0.32, ease: [0.22, 1, 0.36, 1] } },
@@ -31,6 +37,34 @@ const stateMotion = {
 };
 
 const cleanLabel = (value = "") => value.replace(/([a-z])([A-Z])/g, "$1 $2");
+
+function TerrainBackdrop() {
+  const reduceMotion = useReducedMotion();
+  const { scrollYProgress } = useScroll();
+  const smoothProgress = useSpring(scrollYProgress, { stiffness: 70, damping: 28, restDelta: 0.001 });
+  const contourY = useTransform(smoothProgress, [0, 1], [0, -180]);
+  const fieldY = useTransform(smoothProgress, [0, 1], [0, 110]);
+  const fieldX = useTransform(smoothProgress, [0, 1], [0, -70]);
+
+  return (
+    <div className="terrain-backdrop" aria-hidden="true">
+      <m.div className="terrain-field" style={reduceMotion ? undefined : { x: fieldX, y: fieldY }} />
+      <m.div className="terrain-contours" style={reduceMotion ? undefined : { y: contourY }}>
+        <svg viewBox="0 0 1200 1500" preserveAspectRatio="xMidYMid slice">
+          <g fill="none" vectorEffect="non-scaling-stroke">
+            <path d="M-80 220C80 62 275 30 445 146s248 91 357 8 278-43 478 104" />
+            <path d="M-90 278C93 101 282 87 424 191s264 105 384 14 282-48 490 97" />
+            <path d="M-120 348C70 166 273 140 418 247s275 116 410 18 295-52 500 102" />
+            <path d="M-92 950c178-125 303-79 407 31s241 128 393 20 335-100 552 67" />
+            <path d="M-104 1018c195-140 327-87 435 28s250 128 406 17 339-92 553 69" />
+            <path d="M-94 1091c216-157 349-92 458 29s251 118 409 8 337-83 542 71" />
+          </g>
+        </svg>
+      </m.div>
+      <div className="terrain-grid" />
+    </div>
+  );
+}
 
 async function postImages(url, fields) {
   const body = new FormData();
@@ -124,7 +158,7 @@ function AnalysisResult({ data }) {
       </div>
       <div className="evidence-grid">
         <figure className="heatmap">
-          <img src={data.heatmap} alt="Occlusion map showing the image regions that most influenced the model" />
+          <img src={data.heatmap} alt="Influence map showing the image regions that most shaped the reading" />
           <figcaption>Influence map</figcaption>
         </figure>
         <div className="prediction-list" aria-label="Top classifications">
@@ -134,11 +168,11 @@ function AnalysisResult({ data }) {
               <div className="probability"><i style={{ transform: `scaleX(${item.probability / 100})` }} /></div>
             </div>
           ))}
-          <div className="uncertainty"><span>Model uncertainty</span><strong>{data.uncertainty}%</strong></div>
+          <div className="uncertainty"><span>Reading uncertainty</span><strong>{data.uncertainty}%</strong></div>
         </div>
       </div>
       <div className="nearest">
-        <span>Nearest EuroSAT evidence</span>
+        <span>Nearest visual references</span>
         <div>{data.similar.map((item) => (
           <figure key={`${item.url}-${item.label}`}><img src={item.url} alt={`${cleanLabel(item.label)} reference`} loading="lazy" /><figcaption>{cleanLabel(item.label)} · {item.similarity}%</figcaption></figure>
         ))}</div>
@@ -171,13 +205,8 @@ export default function App() {
   const [status, setStatus] = useState("idle");
   const [result, setResult] = useState(null);
   const [error, setError] = useState("");
-  const [model, setModel] = useState(null);
   const variants = reduceMotion ? { hidden: { opacity: 1 }, visible: { opacity: 1 } } : appear;
   const transitions = reduceMotion ? { initial: { opacity: 1 }, animate: { opacity: 1 }, exit: { opacity: 1 } } : stateMotion;
-
-  useEffect(() => {
-    fetch("/api/model-card").then((response) => response.ok ? response.json() : null).then(setModel).catch(() => setModel(null));
-  }, []);
 
   const switchMode = (next) => { setMode(next); setStatus("idle"); setResult(null); setError(""); };
 
@@ -203,18 +232,20 @@ export default function App() {
   const canRun = mode === "analyze" ? Boolean(image) : Boolean(before && after);
 
   return (
-    <div className="site-shell">
+    <>
+      <TerrainBackdrop />
+      <div className="site-shell">
       <header className="topbar">
         <a className="wordmark" href="#top" aria-label="TerraLens home"><span>TL</span> TerraLens</a>
-        <div className="model-status"><span className={model ? "online" : ""} />{model ? "Model online" : "Connecting"}</div>
+        <div className="topbar-note">Environmental intelligence</div>
       </header>
 
       <main id="top">
         <m.section className="hero" variants={variants} initial="hidden" animate="visible">
-          <div className="eyebrow"><span>Satellite intelligence</span><span>EuroSAT · RGB</span></div>
+          <div className="eyebrow"><span>Land observation</span><span>Visual evidence</span></div>
           <h1>Read the<br /><em>landscape.</em></h1>
           <div className="hero-bottom">
-            <p>TerraLens turns satellite image classification into inspectable evidence—so environmental signals can be explored, questioned, and compared.</p>
+            <p>TerraLens makes change on the ground legible—turning overhead imagery into evidence you can explore, question, and compare.</p>
             <a href="#workspace">Open the instrument <ArrowRight size={17} aria-hidden="true" /></a>
           </div>
         </m.section>
@@ -234,7 +265,7 @@ export default function App() {
               {mode === "analyze" ? (
                 <>
                   <FileWell file={image} onFile={(file) => { setImage(file); setStatus("idle"); }} label="Satellite image" />
-                  <div className="samples"><span>Or use a field sample</span><div>{SAMPLES.map(([name, url]) => <button type="button" key={name} onClick={() => loadSample(name, url)}>{name}</button>)}</div></div>
+                  <div className="samples"><span>Explore an example</span><div>{SAMPLES.map(([name, url]) => <button type="button" key={name} onClick={() => loadSample(name, url)}>{name}</button>)}</div></div>
                 </>
               ) : (
                 <div className="pair-wells"><FileWell compact file={before} onFile={(file) => { setBefore(file); setStatus("idle"); }} label="Before" /><FileWell compact file={after} onFile={(file) => { setAfter(file); setStatus("idle"); }} label="After" /></div>
@@ -260,20 +291,23 @@ export default function App() {
         </section>
 
         <section className="method" aria-labelledby="method-title">
-          <div className="method-intro"><span className="index">04</span><p>Method / limits</p><h2 id="method-title">Evidence before certainty.</h2></div>
+          <div className="method-intro"><span className="index">04</span><p>Principles</p><h2 id="method-title">Evidence before certainty.</h2></div>
           <div className="method-copy">
-            <p>Every reading pairs a calibrated prediction with an influence map, uncertainty estimate, and nearby examples from the training set.</p>
-            <details><summary>What TerraLens can and cannot claim <ChevronDown size={18} aria-hidden="true" /></summary><ul>{(model?.limitations || ["RGB image-level classification only; no object boundaries or segmentation masks.", "EuroSAT imagery is European and may not generalize to other regions.", "Compare Mode requires aligned images of the same location and is not proof of change."]).map((item) => <li key={item}>{item}</li>)}</ul></details>
+            <p>Every reading pairs a clear interpretation with an influence map, uncertainty estimate, and nearby visual references.</p>
+            <details><summary>What TerraLens can and cannot claim <ChevronDown size={18} aria-hidden="true" /></summary><ul>{PUBLIC_LIMITATIONS.map((item) => <li key={item}>{item}</li>)}</ul></details>
           </div>
-          <div className="metrics" aria-label="Model metrics">
-            <div><strong>{model ? Number(model.samples).toLocaleString() : "27,000"}</strong><span>training images</span></div>
-            <div><strong>{model ? `${model.accuracy}%` : "91.6%"}</strong><span>held-out accuracy</span></div>
-            <div><strong>10</strong><span>land-use classes</span></div>
+          <div className="method-mark" aria-label="TerraLens approach">
+            <span>Observe</span>
+            <i />
+            <span>Understand</span>
+            <i />
+            <span>Act with care</span>
           </div>
         </section>
       </main>
 
-      <footer><span>TerraLens / Iris Hacks IV</span><span>Built for responsible observation</span></footer>
-    </div>
+      <footer><span>TerraLens</span><span>See the signal. Keep the context.</span></footer>
+      </div>
+    </>
   );
 }
