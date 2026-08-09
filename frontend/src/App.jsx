@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, m, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
+import { AnimatePresence, m, useReducedMotion } from "framer-motion";
 import {
   ArrowRight,
   Check,
@@ -37,34 +37,6 @@ const stateMotion = {
 };
 
 const cleanLabel = (value = "") => value.replace(/([a-z])([A-Z])/g, "$1 $2");
-
-function TerrainBackdrop() {
-  const reduceMotion = useReducedMotion();
-  const { scrollYProgress } = useScroll();
-  const smoothProgress = useSpring(scrollYProgress, { stiffness: 70, damping: 28, restDelta: 0.001 });
-  const contourY = useTransform(smoothProgress, [0, 1], [0, -180]);
-  const fieldY = useTransform(smoothProgress, [0, 1], [0, 110]);
-  const fieldX = useTransform(smoothProgress, [0, 1], [0, -70]);
-
-  return (
-    <div className="terrain-backdrop" aria-hidden="true">
-      <m.div className="terrain-field" style={reduceMotion ? undefined : { x: fieldX, y: fieldY }} />
-      <m.div className="terrain-contours" style={reduceMotion ? undefined : { y: contourY }}>
-        <svg viewBox="0 0 1200 1500" preserveAspectRatio="xMidYMid slice">
-          <g fill="none" vectorEffect="non-scaling-stroke">
-            <path d="M-80 220C80 62 275 30 445 146s248 91 357 8 278-43 478 104" />
-            <path d="M-90 278C93 101 282 87 424 191s264 105 384 14 282-48 490 97" />
-            <path d="M-120 348C70 166 273 140 418 247s275 116 410 18 295-52 500 102" />
-            <path d="M-92 950c178-125 303-79 407 31s241 128 393 20 335-100 552 67" />
-            <path d="M-104 1018c195-140 327-87 435 28s250 128 406 17 339-92 553 69" />
-            <path d="M-94 1091c216-157 349-92 458 29s251 118 409 8 337-83 542 71" />
-          </g>
-        </svg>
-      </m.div>
-      <div className="terrain-grid" />
-    </div>
-  );
-}
 
 async function postImages(url, fields) {
   const body = new FormData();
@@ -130,7 +102,7 @@ function LoadingState({ compare }) {
   return (
     <div className="loading-state" role="status" aria-live="polite">
       <LoaderCircle className="spinner" size={22} aria-hidden="true" />
-      <div><strong>{compare ? "Comparing image evidence" : "Reading the landscape"}</strong><span>Extracting visual features and testing uncertainty.</span></div>
+      <div><strong>{compare ? "Comparing images" : "Reviewing image"}</strong><span>This may take a few seconds.</span></div>
     </div>
   );
 }
@@ -141,8 +113,8 @@ function EmptyResult({ mode }) {
       <span className="index">03</span>
       <div>
         <ImageIcon size={20} aria-hidden="true" />
-        <h3>{mode === "analyze" ? "Interpretation will appear here." : "Change evidence will appear here."}</h3>
-        <p>Outputs include confidence, uncertainty, and visual evidence—not a black-box verdict.</p>
+        <h3>{mode === "analyze" ? "No image selected" : "Add a before and after image"}</h3>
+        <p>{mode === "analyze" ? "Upload an overhead image to review its likely land cover." : "Use two aligned views of the same location."}</p>
       </div>
     </div>
   );
@@ -158,8 +130,8 @@ function AnalysisResult({ data }) {
       </div>
       <div className="evidence-grid">
         <figure className="heatmap">
-          <img src={data.heatmap} alt="Influence map showing the image regions that most shaped the reading" />
-          <figcaption>Influence map</figcaption>
+          <img src={data.heatmap} alt="Image overlay highlighting the areas used in the land-cover review" />
+          <figcaption>Review overlay</figcaption>
         </figure>
         <div className="prediction-list" aria-label="Top classifications">
           {data.predictions.map((item, index) => (
@@ -168,11 +140,11 @@ function AnalysisResult({ data }) {
               <div className="probability"><i style={{ transform: `scaleX(${item.probability / 100})` }} /></div>
             </div>
           ))}
-          <div className="uncertainty"><span>Reading uncertainty</span><strong>{data.uncertainty}%</strong></div>
+          <div className="uncertainty"><span>Uncertainty</span><strong>{data.uncertainty}%</strong></div>
         </div>
       </div>
       <div className="nearest">
-        <span>Nearest visual references</span>
+        <span>Similar scenes</span>
         <div>{data.similar.map((item) => (
           <figure key={`${item.url}-${item.label}`}><img src={item.url} alt={`${cleanLabel(item.label)} reference`} loading="lazy" /><figcaption>{cleanLabel(item.label)} · {item.similarity}%</figcaption></figure>
         ))}</div>
@@ -232,27 +204,25 @@ export default function App() {
   const canRun = mode === "analyze" ? Boolean(image) : Boolean(before && after);
 
   return (
-    <>
-      <TerrainBackdrop />
-      <div className="site-shell">
+    <div className="site-shell">
       <header className="topbar">
         <a className="wordmark" href="#top" aria-label="TerraLens home"><span>TL</span> TerraLens</a>
-        <div className="topbar-note">Environmental intelligence</div>
+        <div className="topbar-note">Land-cover review</div>
       </header>
 
       <main id="top">
         <m.section className="hero" variants={variants} initial="hidden" animate="visible">
-          <div className="eyebrow"><span>Land observation</span><span>Visual evidence</span></div>
-          <h1>Read the<br /><em>landscape.</em></h1>
+          <div className="eyebrow"><span>Image workspace</span><span>Analyze · Compare</span></div>
+          <h1>Review overhead imagery.</h1>
           <div className="hero-bottom">
-            <p>TerraLens makes change on the ground legible—turning overhead imagery into evidence you can explore, question, and compare.</p>
-            <a href="#workspace">Open the instrument <ArrowRight size={17} aria-hidden="true" /></a>
+            <p>Upload an image to identify likely land cover, or compare two aligned images from the same location.</p>
+            <a href="#workspace">Start a review <ArrowRight size={17} aria-hidden="true" /></a>
           </div>
         </m.section>
 
         <section className="workspace" id="workspace" aria-labelledby="workspace-title">
           <div className="workspace-head">
-            <div><span className="index">01</span><div><p>Instrument</p><h2 id="workspace-title">Choose a reading</h2></div></div>
+            <div><span className="index">01</span><div><p>Workspace</p><h2 id="workspace-title">Land-cover review</h2></div></div>
             <div className="mode-switch" aria-label="Analysis mode">
               <button type="button" className={mode === "analyze" ? "active" : ""} onClick={() => switchMode("analyze")}><ImageIcon size={16} aria-hidden="true" />Analyze</button>
               <button type="button" className={mode === "compare" ? "active" : ""} onClick={() => switchMode("compare")}><Layers3 size={16} aria-hidden="true" />Compare</button>
@@ -271,7 +241,7 @@ export default function App() {
                 <div className="pair-wells"><FileWell compact file={before} onFile={(file) => { setBefore(file); setStatus("idle"); }} label="Before" /><FileWell compact file={after} onFile={(file) => { setAfter(file); setStatus("idle"); }} label="After" /></div>
               )}
               <m.button className="run-button" type="button" disabled={!canRun || status === "loading"} onClick={run} whileTap={reduceMotion ? undefined : { scale: 0.985 }}>
-                {status === "loading" ? "Processing" : mode === "analyze" ? "Interpret image" : "Compare images"}<ArrowRight size={18} aria-hidden="true" />
+                {status === "loading" ? "Working…" : mode === "analyze" ? "Review image" : "Compare images"}<ArrowRight size={18} aria-hidden="true" />
               </m.button>
               <p className="input-note">JPG, PNG, or WebP · 8 MB maximum</p>
             </div>
@@ -291,23 +261,15 @@ export default function App() {
         </section>
 
         <section className="method" aria-labelledby="method-title">
-          <div className="method-intro"><span className="index">04</span><p>Principles</p><h2 id="method-title">Evidence before certainty.</h2></div>
+          <div className="method-intro"><span className="index">04</span><p>Notes</p><h2 id="method-title">Using the results</h2></div>
           <div className="method-copy">
-            <p>Every reading pairs a clear interpretation with an influence map, uncertainty estimate, and nearby visual references.</p>
-            <details><summary>What TerraLens can and cannot claim <ChevronDown size={18} aria-hidden="true" /></summary><ul>{PUBLIC_LIMITATIONS.map((item) => <li key={item}>{item}</li>)}</ul></details>
-          </div>
-          <div className="method-mark" aria-label="TerraLens approach">
-            <span>Observe</span>
-            <i />
-            <span>Understand</span>
-            <i />
-            <span>Act with care</span>
+            <p>Results include likely land-cover categories, an uncertainty estimate, and comparable scenes for context.</p>
+            <details><summary>Important limitations <ChevronDown size={18} aria-hidden="true" /></summary><ul>{PUBLIC_LIMITATIONS.map((item) => <li key={item}>{item}</li>)}</ul></details>
           </div>
         </section>
       </main>
 
-      <footer><span>TerraLens</span><span>See the signal. Keep the context.</span></footer>
-      </div>
-    </>
+      <footer><span>TerraLens</span><span>Screening tool · Not an official land-use record</span></footer>
+    </div>
   );
 }
