@@ -207,16 +207,16 @@ export default function App() {
     <div className="site-shell">
       <header className="topbar">
         <a className="wordmark" href="#top" aria-label="TerraLens home"><span>TL</span> TerraLens</a>
-        <div className="topbar-note">Land-cover review</div>
+        <div className="topbar-note">Environmental screening</div>
       </header>
 
       <main id="top">
         <m.section className="hero" variants={variants} initial="hidden" animate="visible">
-          <div className="eyebrow"><span>Image workspace</span><span>Analyze · Compare</span></div>
-          <h1>Review overhead imagery.</h1>
+          <div className="eyebrow"><span>For environmental monitoring</span><span>Screen · Compare · Prioritize</span></div>
+          <h1>Find the places that need a closer look.</h1>
           <div className="hero-bottom">
-            <p>Upload an image to identify likely land cover, or compare two aligned images from the same location.</p>
-            <a href="#workspace">Start a review <ArrowRight size={17} aria-hidden="true" /></a>
+            <p>TerraLens helps small environmental teams screen overhead imagery for land-cover patterns and possible change—so limited expert time goes to the locations that matter most.</p>
+            <a href="#workspace">Review an area <ArrowRight size={17} aria-hidden="true" /></a>
           </div>
         </m.section>
 
@@ -263,7 +263,7 @@ export default function App() {
         <section className="method" aria-labelledby="method-title">
           <div className="method-intro"><span className="index">04</span><p>Notes</p><h2 id="method-title">Using the results</h2></div>
           <div className="method-copy">
-            <p>Results include likely land-cover categories, an uncertainty estimate, and comparable scenes for context.</p>
+            <p>Use TerraLens as a first-pass screening tool to surface likely land cover, compare possible change, and decide where expert review is needed next.</p>
             <details><summary>Important limitations <ChevronDown size={18} aria-hidden="true" /></summary><ul>{PUBLIC_LIMITATIONS.map((item) => <li key={item}>{item}</li>)}</ul></details>
           </div>
         </section>
