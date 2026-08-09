@@ -1,131 +1,258 @@
 # TerraLens
 
-**Understand the ground from above.** TerraLens turns RGB satellite imagery into explainable, uncertainty-aware land-use evidence.
+**Protect more land by knowing where to look first.**
 
-TerraLens was built for Iris Hacks IV. It uses the public EuroSAT RGB dataset to deliver an end-to-end environmental image-triage experience rather than a bare classification demo.
+TerraLens is an environmental screening tool that helps small teams review overhead imagery for land-cover patterns and possible change. It turns an image into a clear first-pass assessment so limited expert time can be focused on the locations showing the strongest signals.
 
-## What it does
+TerraLens is designed for screening and prioritization. It does not replace a geospatial specialist or provide an official land-use determination.
 
-- Classifies an uploaded satellite tile into 10 EuroSAT land-cover classes.
-- Returns the top three possibilities instead of forcing one answer.
-- Calibrates confidence and routes uncertain cases to human review.
-- Generates an occlusion heatmap showing influential image regions.
-- Retrieves visually similar EuroSAT evidence.
-- Compares aligned before/after imagery for possible semantic change.
-- Publishes model metrics and limitations directly in the interface.
+## The problem
 
-> TerraLens is a screening and educational tool. It does not provide an official land-use determination or prove environmental change.
+Satellite imagery can reveal changes in forests, waterways, farms, and built environments, but interpreting it usually requires specialized expertise. Small environmental organizations often have more imagery than their experts can review manually.
 
-## Why it matters
+A basic classifier does not fully solve this problem. A single label gives users no way to understand uncertainty, inspect what influenced the result, or decide whether a location deserves further investigation.
 
-Satellite imagery contains useful environmental information, but interpreting it typically requires specialized expertise. Many AI demos compound the problem by showing a label without evidence. TerraLens makes the analysis legible: alternatives, visual evidence, comparable samples, and uncertainty all appear together.
+## The solution
 
-## Quick start in VS Code
+TerraLens provides an understandable first-pass review of overhead imagery. It can:
 
-1. Clone or open this repository in VS Code.
-2. Create a virtual environment:
+- identify the three most likely land-cover categories;
+- show calibrated confidence and uncertainty;
+- produce a review overlay highlighting influential image regions;
+- retrieve visually similar reference scenes;
+- compare aligned before and after images;
+- calculate a change score and generate a visual difference map; and
+- clearly communicate when expert review is still required.
 
-   ```powershell
-   python -m venv .venv
-   .venv\Scripts\Activate.ps1
-   pip install -r requirements.txt
-   ```
+Supported categories are Annual Crop, Forest, Herbaceous Vegetation, Highway, Industrial, Pasture, Permanent Crop, Residential, River, and Sea or Lake.
 
-3. Start the web app:
+## Quick start
 
-   ```powershell
-   python app.py
-   ```
+The trained model and production website are included in this repository. You do not need to download the dataset, retrain the model, or install Node.js.
 
-4. Open `http://127.0.0.1:5000`.
+### Requirements
 
-The trained artifact and representative demo images are included, so training is not required to run the app.
+- Python 3.10, 3.11, or 3.12
+- Git
+- Approximately 500 MB of free space for the Python environment
 
-### Frontend development
-
-The committed production bundle runs directly from Flask. To change the React interface, install Node.js and pnpm, then run:
+### Windows PowerShell
 
 ```powershell
+git clone https://github.com/YOUR_USERNAME/terralens.git
+cd terralens
+
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+
+python app.py
+```
+
+### macOS or Linux
+
+```bash
+git clone https://github.com/YOUR_USERNAME/terralens.git
+cd terralens
+
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+
+python app.py
+```
+
+Open [http://127.0.0.1:5000](http://127.0.0.1:5000) after the server starts.
+
+To stop the server, return to the terminal and press `Ctrl+C`.
+
+## How to use TerraLens
+
+### Analyze one image
+
+1. Keep **Analyze** selected.
+2. Upload a JPG, PNG, or WebP overhead image, or choose one of the included examples.
+3. Select **Review image**.
+4. Review the primary category, alternative categories, uncertainty, review overlay, and similar scenes.
+
+### Compare two images
+
+1. Select **Compare**.
+2. Upload a before image and an after image.
+3. Make sure both images show the same location and are aligned as closely as possible.
+4. Select **Compare images**.
+5. Review the change score, category transition, and visual difference map.
+
+The maximum upload size is 8 MB per request.
+
+## How it works
+
+```text
+Overhead image
+      |
+      v
+Resize to 64 x 64 RGB
+      |
+      v
+Extract color, spatial, edge, and texture features
+      |
+      v
+Land-cover classifier
+      |
+      +--> calibrated top-three probabilities
+      +--> uncertainty and review status
+      +--> occlusion-based review overlay
+      +--> similar-scene retrieval
+```
+
+The backend extracts RGB and HSV color distributions, coarse spatial layout, edge patterns, and frequency-based texture information. A gradient-boosted classifier converts these features into land-cover probabilities. Temperature scaling calibrates the probabilities.
+
+The review overlay hides small image regions one at a time and measures how much the prediction changes. Regions that affect the result most strongly receive more emphasis.
+
+Compare mode processes both images through the same pipeline. It combines feature-space distance with any category transition to produce a change score. It also creates a pixel-level difference overlay. This score is a screening signal, not proof that a specific environmental event occurred.
+
+## Model and dataset
+
+TerraLens uses the 64 x 64 RGB version of the EuroSAT dataset, which contains 27,000 Sentinel-2 image patches from Europe.
+
+- Held-out evaluation images: 5,400
+- Overall held-out accuracy: 91.6%
+- Model artifact: `artifacts/terralens.joblib`
+- Model details: `artifacts/model_card.json`
+
+The included artifact is ready for inference. Reproduction instructions are available in the [Training the model](#training-the-model-optional) section.
+
+## Run the tests
+
+With the virtual environment active:
+
+```bash
+python -m pytest -q
+```
+
+The test suite checks feature extraction, model readiness, analysis, comparison, public examples, and invalid upload handling.
+
+## Project structure
+
+```text
+app.py                       Flask server and API routes
+terralens/features.py        Image preparation and feature extraction
+terralens/service.py         Classification, overlays, retrieval, and comparison
+artifacts/terralens.joblib   Included trained model
+artifacts/model_card.json    Evaluation metrics and limitations
+frontend/src/                React source code
+static/app/                  Prebuilt frontend served by Flask
+static/demo/                 Included example and reference images
+tests/                       Automated tests
+scripts/                     Dataset download and training scripts
+requirements.txt             Python dependencies
+```
+
+## API endpoints
+
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| `GET` | `/api/health` | Confirm that the model is available |
+| `GET` | `/api/model-card` | Return evaluation metrics and limitations |
+| `POST` | `/api/analyze` | Analyze multipart field `image` |
+| `POST` | `/api/compare` | Compare multipart fields `before` and `after` |
+
+## Frontend development
+
+This section is only needed when changing the React interface. Judges can skip it.
+
+Requirements: Node.js 20 or newer and pnpm.
+
+```bash
 cd frontend
 pnpm install
 pnpm dev
 ```
 
-Vite proxies API requests to Flask at `http://127.0.0.1:5000`. Build the version Flask serves with `pnpm build`.
+The development server proxies API requests to Flask at `http://127.0.0.1:5000`. Keep Flask running in a separate terminal.
 
-## Reproduce the model
+Build the frontend that Flask serves:
 
-Download the official EuroSAT RGB archive from Zenodo and verify its checksum:
+```bash
+pnpm build
+```
 
-```powershell
+## Training the model (optional)
+
+Training is not required to run TerraLens.
+
+Download the official EuroSAT RGB archive:
+
+```bash
 python scripts/download_data.py
 ```
 
-Train on the full dataset:
+Train on the complete dataset:
 
-```powershell
+```bash
 python scripts/train_model.py
 ```
 
-For a faster experiment:
+For a faster development experiment:
 
-```powershell
+```bash
 python scripts/train_model.py --limit-per-class 500
 ```
 
-The script uses a fixed random seed, a stratified 80/20 split, temperature scaling, and a held-out test set. The included artifact uses all 27,000 EuroSAT RGB images, with 21,600 training examples and 5,400 held-out evaluation examples. It writes:
+Training uses a fixed random seed, a stratified 80/20 split, a held-out evaluation set, and temperature scaling.
 
-- `artifacts/terralens.joblib` — complete inference artifact.
-- `artifacts/model_card.json` — metrics and limitations.
-- `static/demo/` — representative evidence images.
+## Limitations and responsible use
 
-## Architecture
+- TerraLens assigns an image-level category. It does not draw object, property, or legal boundaries.
+- EuroSAT imagery comes from Europe, so the reported accuracy does not establish global performance.
+- Image quality, season, location, cloud cover, and alignment can affect results.
+- Confidence represents model uncertainty and is not a guarantee of correctness.
+- Compare mode requires images of the same aligned location.
+- A change score does not prove deforestation, flooding, construction, or another event.
+- Results should be confirmed with source imagery, local context, and qualified human review.
 
-```text
-Satellite image
-    ↓
-Color + spatial + texture feature extraction
-    ↓
-Gradient-boosted land-cover classifier
-    ├── Temperature-scaled probabilities
-    ├── Occlusion influence map
-    ├── Nearest-example retrieval
-    └── Human-review decision
+## Troubleshooting
+
+### `python` is not recognized
+
+Install Python 3.10 through 3.12 and enable the option to add Python to your system PATH. On macOS or Linux, try `python3` instead of `python`.
+
+### PowerShell blocks virtual-environment activation
+
+Run this once in the current PowerShell window, then activate the environment again:
+
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 ```
 
-Compare Mode passes two images through the same pipeline, evaluates their feature-space distance, and creates a visual difference map. The images must cover the same aligned location for the result to be meaningful.
+### Port 5000 is already in use
 
-## Dataset
+Windows PowerShell:
 
-EuroSAT contains 27,000 labeled Sentinel-2 image patches across 10 land-use and land-cover classes. TerraLens uses the 64×64 RGB release.
-
-- Dataset: [EuroSAT on Zenodo](https://doi.org/10.5281/zenodo.7711810)
-- Original repository: [phelber/EuroSAT](https://github.com/phelber/EuroSAT)
-- Paper: [EuroSAT: A Novel Dataset and Deep Learning Benchmark](https://doi.org/10.1109/JSTARS.2019.2918242)
-
-## Responsible AI and limitations
-
-- EuroSAT supplies image-level labels, not segmentation masks or object boundaries.
-- It does not contain systematic before-and-after pairs.
-- The source imagery covers Europe; performance does not establish global generalization.
-- Confidence is model uncertainty, not a guarantee of correctness.
-- Compare Mode is a triage signal, not proof of deforestation, construction, flooding, or another event.
-
-## Project structure
-
-```text
-app.py                     Flask API and web server
-terralens/features.py      Deterministic image descriptors
-terralens/service.py       Inference, evidence, and comparison logic
-frontend/src/              React interface and design system
-static/app/                Production frontend bundle generated by Vite
-scripts/download_data.py   Verified official dataset download
-scripts/train_model.py     Reproducible training pipeline
-static/demo/               Representative EuroSAT evidence
-tests/                     Feature and API tests
-artifacts/                 Model artifact and model card
+```powershell
+$env:PORT="8000"
+python app.py
 ```
 
-## License
+macOS or Linux:
 
-Project code is released under the MIT License. EuroSAT imagery retains its source terms; see the official Zenodo record.
+```bash
+PORT=8000 python app.py
+```
+
+Then open `http://127.0.0.1:8000`.
+
+### The model is reported as unavailable
+
+Confirm that `artifacts/terralens.joblib` exists after cloning. The file is included in the repository and training should not be necessary.
+
+## Data and license
+
+- EuroSAT dataset: [Zenodo](https://doi.org/10.5281/zenodo.7711810)
+- EuroSAT source repository: [phelber/EuroSAT](https://github.com/phelber/EuroSAT)
+- EuroSAT paper: [IEEE JSTARS](https://doi.org/10.1109/JSTARS.2019.2918242)
+- Project code: [MIT License](LICENSE)
+
+TerraLens was created for Iris Hacks IV. EuroSAT imagery remains subject to its original source terms.
