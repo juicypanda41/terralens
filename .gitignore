@@ -5,6 +5,8 @@ __pycache__/
 venv/
 .env
 .DS_Store
+frontend/node_modules/
+flask-*.log
 
 # The full EuroSAT download is intentionally excluded.
 data/*
@@ -13,4 +15,3 @@ data/*
 # Generated scratch files and local reports.
 tmp/
 reports/
-

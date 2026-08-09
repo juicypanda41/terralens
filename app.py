@@ -5,7 +5,7 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-from flask import Flask, jsonify, render_template, request
+from flask import Flask, jsonify, request, send_from_directory
 from PIL import Image, UnidentifiedImageError
 
 from terralens import TerraLensService
@@ -32,8 +32,7 @@ def read_image(field: str) -> Image.Image:
 
 @app.get("/")
 def index():
-    demos = sorted(path.name for path in (ROOT / "static" / "demo").glob("*.jpg"))
-    return render_template("index.html", ready=service is not None, demos=demos[:20])
+    return send_from_directory(ROOT / "static" / "app", "index.html")
 
 
 @app.get("/api/health")
@@ -75,4 +74,3 @@ def too_large(_error):
 
 if __name__ == "__main__":
     app.run(host="127.0.0.1", port=int(os.getenv("PORT", "5000")), debug=os.getenv("FLASK_DEBUG") == "1")
-
