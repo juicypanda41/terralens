@@ -36,10 +36,12 @@ The trained model and production website are included in this repository. You do
 - Git
 - Approximately 500 MB of free space for the Python environment
 
+On the GitHub repository page, select **Code**, choose **HTTPS**, and copy the displayed repository URL. Replace `REPOSITORY_URL` in the commands below with that URL.
+
 ### Windows PowerShell
 
 ```powershell
-git clone https://github.com/YOUR_USERNAME/terralens.git
+git clone REPOSITORY_URL
 cd terralens
 
 python -m venv .venv
@@ -53,7 +55,7 @@ python app.py
 ### macOS or Linux
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/terralens.git
+git clone REPOSITORY_URL
 cd terralens
 
 python3 -m venv .venv
