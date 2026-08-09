@@ -14,7 +14,7 @@ import {
 
 const SAMPLES = [
   ["Forest", "/static/demo/forest-1.jpg"],
-  ["River", "/static/demo/river-1.jpg"],
+  ["River", "/static/demo/river-5.jpg"],
   ["Residential", "/static/demo/residential-1.jpg"],
   ["Annual crop", "/static/demo/annualcrop-1.jpg"],
 ];

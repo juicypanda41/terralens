@@ -21,7 +21,8 @@ service = TerraLensService(ARTIFACT_PATH, ROOT / "static" / "demo") if ARTIFACT_
 def read_image(field: str) -> Image.Image:
     upload = request.files.get(field)
     if upload is None or not upload.filename:
-        raise ValueError(f"Missing {field} image")
+        label = "image" if field == "image" else f"{field} image"
+        raise ValueError(f"Missing required {label}")
     try:
         image = Image.open(upload.stream)
         image.load()
