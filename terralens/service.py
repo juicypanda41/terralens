@@ -64,7 +64,7 @@ class TerraLensService:
         if peak >= 0.72 and entropy <= 0.62:
             return "Reliable match", "stable", entropy
         if peak >= 0.45:
-            return "Ambiguous — compare alternatives", "caution", entropy
+            return "Ambiguous. Compare alternatives", "caution", entropy
         return "Human review recommended", "review", entropy
 
     def _similar(self, feature: np.ndarray, limit: int = 3) -> list[dict[str, Any]]:
@@ -176,4 +176,3 @@ class TerraLensService:
             "difference_map": _data_url(visual.resize((512, 512), resampling)),
             "disclaimer": "Compare Mode is a visual triage tool. Images must cover the same aligned location for meaningful interpretation.",
         }
-

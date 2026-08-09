@@ -207,16 +207,16 @@ export default function App() {
     <div className="site-shell">
       <header className="topbar">
         <a className="wordmark" href="#top" aria-label="TerraLens home"><span>TL</span> TerraLens</a>
-        <div className="topbar-note">Environmental screening</div>
+        <div className="topbar-note">Environmental action tool</div>
       </header>
 
       <main id="top">
         <m.section className="hero" variants={variants} initial="hidden" animate="visible">
-          <div className="eyebrow"><span>For environmental monitoring</span><span>Screen · Compare · Prioritize</span></div>
-          <h1>Find the places that need a closer look.</h1>
+          <div className="eyebrow"><span>From imagery to action</span><span>Screen · Prioritize · Protect</span></div>
+          <h1>Protect more land by knowing where to look first.</h1>
           <div className="hero-bottom">
-            <p>TerraLens helps small environmental teams screen overhead imagery for land-cover patterns and possible change—so limited expert time goes to the locations that matter most.</p>
-            <a href="#workspace">Review an area <ArrowRight size={17} aria-hidden="true" /></a>
+            <p>TerraLens helps environmental teams spot potential land change sooner, focus limited resources on the strongest signals, and turn overhead imagery into informed action.</p>
+            <a href="#workspace">Find where to act <ArrowRight size={17} aria-hidden="true" /></a>
           </div>
         </m.section>
 
