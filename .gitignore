@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+.env
+.DS_Store
+
+# The full EuroSAT download is intentionally excluded.
+data/*
+!data/.gitkeep
+
+# Generated scratch files and local reports.
+tmp/
+reports/
+

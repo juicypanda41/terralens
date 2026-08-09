@@ -1,0 +1,177 @@
+{
+  "dataset": "EuroSAT RGB",
+  "samples": 27000,
+  "test_samples": 5400,
+  "accuracy": 91.6,
+  "log_loss": 0.238,
+  "temperature": 1.292,
+  "classes": [
+    {
+      "name": "AnnualCrop",
+      "accuracy": 92.2
+    },
+    {
+      "name": "Forest",
+      "accuracy": 98.7
+    },
+    {
+      "name": "HerbaceousVegetation",
+      "accuracy": 93.2
+    },
+    {
+      "name": "Highway",
+      "accuracy": 73.2
+    },
+    {
+      "name": "Industrial",
+      "accuracy": 95.2
+    },
+    {
+      "name": "Pasture",
+      "accuracy": 93.8
+    },
+    {
+      "name": "PermanentCrop",
+      "accuracy": 84.6
+    },
+    {
+      "name": "Residential",
+      "accuracy": 98.3
+    },
+    {
+      "name": "River",
+      "accuracy": 84.4
+    },
+    {
+      "name": "SeaLake",
+      "accuracy": 98.0
+    }
+  ],
+  "confusion_matrix": [
+    [
+      553,
+      0,
+      4,
+      5,
+      0,
+      10,
+      16,
+      0,
+      10,
+      2
+    ],
+    [
+      0,
+      592,
+      5,
+      0,
+      0,
+      1,
+      0,
+      0,
+      1,
+      1
+    ],
+    [
+      3,
+      1,
+      559,
+      8,
+      4,
+      4,
+      13,
+      6,
+      2,
+      0
+    ],
+    [
+      17,
+      1,
+      15,
+      366,
+      24,
+      5,
+      22,
+      14,
+      36,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      13,
+      476,
+      0,
+      1,
+      10,
+      0,
+      0
+    ],
+    [
+      4,
+      2,
+      9,
+      0,
+      0,
+      375,
+      4,
+      0,
+      6,
+      0
+    ],
+    [
+      13,
+      0,
+      26,
+      21,
+      5,
+      3,
+      423,
+      1,
+      8,
+      0
+    ],
+    [
+      0,
+      0,
+      2,
+      2,
+      6,
+      0,
+      0,
+      590,
+      0,
+      0
+    ],
+    [
+      15,
+      2,
+      6,
+      30,
+      2,
+      10,
+      11,
+      2,
+      422,
+      0
+    ],
+    [
+      5,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      6,
+      588
+    ]
+  ],
+  "limitations": [
+    "RGB image-level classification only; no object boundaries or segmentation masks.",
+    "EuroSAT imagery is European and may not generalize to other regions.",
+    "Compare Mode requires aligned images of the same location and is not proof of change."
+  ]
+}

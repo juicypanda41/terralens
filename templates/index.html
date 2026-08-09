@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="TerraLens turns satellite imagery into explainable, uncertainty-aware land-use evidence.">
+  <title>TerraLens — Understand the ground from above</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body data-ready="{{ 'true' if ready else 'false' }}">
+  <div class="noise"></div>
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label="TerraLens home">
+      <span class="brand-mark"><span></span></span>
+      <span>TerraLens</span>
+    </a>
+    <nav>
+      <a href="#analyze">Analyze</a>
+      <a href="#compare">Compare</a>
+      <a href="#model">Model card</a>
+    </nav>
+    <span class="status"><i></i>{{ 'Model online' if ready else 'Training required' }}</span>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">EXPLAINABLE EARTH INTELLIGENCE</p>
+        <h1>Understand the ground <em>from above.</em></h1>
+        <p class="hero-lede">TerraLens turns satellite imagery into clear, uncertainty-aware land-use evidence — so people can explore the planet without pretending AI is always right.</p>
+        <div class="hero-actions">
+          <a class="button primary" href="#analyze">Analyze an image <span>↗</span></a>
+          <button class="button ghost" data-scroll="model">How it works</button>
+        </div>
+        <div class="trust-row">
+          <span><b>10</b> land-cover classes</span>
+          <span><b>27K</b> EuroSAT images</span>
+          <span><b>Human-first</b> uncertainty</span>
+        </div>
+      </div>
+      <div class="orbital-card" aria-hidden="true">
+        <div class="scan-grid"></div>
+        <div class="orbit orbit-one"></div>
+        <div class="orbit orbit-two"></div>
+        <div class="earth-chip">
+          <div class="terrain"></div>
+          <span class="target t1"></span>
+          <span class="target t2"></span>
+          <span class="target t3"></span>
+        </div>
+        <div class="float-label label-one"><small>PRIMARY MATCH</small><strong>Forest · 84%</strong></div>
+        <div class="float-label label-two"><small>UNCERTAINTY</small><strong>Low · 18%</strong></div>
+        <span class="coordinate c1">48.2519° N</span>
+        <span class="coordinate c2">11.3437° E</span>
+      </div>
+    </section>
+
+    <section class="workspace" id="analyze">
+      <div class="section-heading">
+        <div><p class="eyebrow">01 / ANALYZE</p><h2>Turn pixels into evidence.</h2></div>
+        <p>Upload one RGB satellite tile. TerraLens returns calibrated predictions, a visual explanation, and comparable examples.</p>
+      </div>
+
+      <div class="analyzer-grid">
+        <div class="upload-panel panel">
+          <div class="panel-title"><span>Input imagery</span><code>RGB · JPG/PNG</code></div>
+          <label class="dropzone" id="analyzeDropzone" for="analyzeFile">
+            <input id="analyzeFile" type="file" accept="image/png,image/jpeg,image/webp">
+            <img id="analyzePreview" alt="Uploaded satellite preview">
+            <div class="drop-copy">
+              <span class="upload-icon">↥</span>
+              <strong>Drop satellite imagery here</strong>
+              <small>or click to browse · maximum 8 MB</small>
+            </div>
+          </label>
+          {% if demos %}
+          <div class="sample-row">
+            <span>Try a sample</span>
+            {% for demo in demos[:5] %}
+            <button class="sample" data-demo="{{ url_for('static', filename='demo/' + demo) }}" title="{{ demo.split('-')[0] }}">
+              <img src="{{ url_for('static', filename='demo/' + demo) }}" alt="{{ demo.split('-')[0] }} sample">
+            </button>
+            {% endfor %}
+          </div>
+          {% endif %}
+          <button class="button primary wide" id="analyzeButton" disabled>Run TerraLens analysis <span>→</span></button>
+        </div>
+
+        <div class="results-panel panel" id="analysisResults">
+          <div class="empty-state">
+            <div class="radar"><span></span></div>
+            <strong>Awaiting imagery</strong>
+            <p>Your evidence dashboard will appear here.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="workspace compare-workspace" id="compare">
+      <div class="section-heading">
+        <div><p class="eyebrow">02 / COMPARE</p><h2>Investigate possible change.</h2></div>
+        <p>Compare aligned images of the same location. TerraLens measures semantic shift without claiming change as fact.</p>
+      </div>
+      <div class="compare-panel panel">
+        <div class="compare-inputs">
+          <label class="mini-drop" for="beforeFile">
+            <input id="beforeFile" type="file" accept="image/png,image/jpeg,image/webp">
+            <img id="beforePreview" alt="Before satellite image">
+            <span><b>Before</b><small>Upload first date</small></span>
+          </label>
+          <div class="timeline-arrow"><span></span>→</div>
+          <label class="mini-drop" for="afterFile">
+            <input id="afterFile" type="file" accept="image/png,image/jpeg,image/webp">
+            <img id="afterPreview" alt="After satellite image">
+            <span><b>After</b><small>Upload second date</small></span>
+          </label>
+        </div>
+        <button class="button primary" id="compareButton" disabled>Compare dates <span>→</span></button>
+        <div id="compareResults"></div>
+      </div>
+    </section>
+
+    <section class="model-section" id="model">
+      <div class="section-heading light">
+        <div><p class="eyebrow">03 / MODEL CARD</p><h2>Designed to show its work.</h2></div>
+        <p>Every result includes evidence, uncertainty, and limitations. TerraLens screens images; it does not replace environmental experts.</p>
+      </div>
+      <div class="model-grid">
+        <article><span class="feature-number">A</span><h3>Calibrated predictions</h3><p>Top alternatives and normalized uncertainty make ambiguity visible.</p></article>
+        <article><span class="feature-number">B</span><h3>Occlusion evidence</h3><p>A heatmap reveals which regions most influenced the primary prediction.</p></article>
+        <article><span class="feature-number">C</span><h3>Similar examples</h3><p>Feature retrieval connects predictions to representative EuroSAT imagery.</p></article>
+        <article><span class="feature-number">D</span><h3>Human review</h3><p>Low-confidence cases are routed to people instead of forced into a label.</p></article>
+      </div>
+      <div class="metric-strip" id="metricStrip">
+        <div><small>DATASET</small><strong>EuroSAT RGB</strong></div>
+        <div><small>TRAINING SAMPLES</small><strong id="metricSamples">27,000</strong></div>
+        <div><small>HELD-OUT ACCURACY</small><strong id="metricAccuracy">Loading</strong></div>
+        <div><small>OUTPUT</small><strong>10 classes</strong></div>
+      </div>
+      <details class="limitations">
+        <summary>Read the limitations <span>+</span></summary>
+        <ul id="limitationsList">
+          <li>RGB image-level classification only; no object boundaries.</li>
+          <li>EuroSAT covers Europe and may not generalize globally.</li>
+          <li>Compare Mode requires aligned imagery and does not prove change.</li>
+        </ul>
+      </details>
+    </section>
+  </main>
+
+  <footer>
+    <a class="brand" href="#top"><span class="brand-mark"><span></span></span><span>TerraLens</span></a>
+    <p>Built for Iris Hacks IV · Satellite evidence, responsibly explained.</p>
+    <a href="https://github.com/phelber/EuroSAT" target="_blank" rel="noreferrer">EuroSAT source ↗</a>
+  </footer>
+
+  <div class="toast" id="toast" role="status"></div>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
+
